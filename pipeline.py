@@ -72,6 +72,18 @@ def check():
     return output(action="none", gw=gw, reason=f"deadline in {hours:.0f}h, outside {RENDER_WINDOW_HOURS:.0f}h window")
 
 
+def remove_uploaded_videos(tag, log_path):
+    """Deletes each MP4 from the GitHub release once YouTube has it (it stays downloadable from
+    YouTube Studio). Captions, captions.md and upload_log.json stay on the release as a record."""
+    with open(log_path, encoding="utf-8") as f:
+        uploaded = json.load(f).get("uploaded", {})
+    on_release = set(gh("release", "view", tag, "--json", "assets", "-q", ".assets[].name").stdout.split())
+    for name in uploaded:
+        if name in on_release:
+            gh("release", "delete-asset", tag, name, "-y", check=False)
+            print(f"Removed {name} from GitHub (it is on YouTube).")
+
+
 def run():
     action, gw = os.environ["ACTION"], os.environ["GW"]
     tag, folder = f"GW{gw}", f"GW{gw}"
@@ -81,7 +93,8 @@ def run():
         if not glob.glob(f"{folder}/*.mp4"):
             raise SystemExit("No videos rendered.")
         notes = (f"Gameweek {gw} videos, rendered automatically. Captions for each video are in captions.md.\n"
-                 "Uploaded to YouTube as PRIVATE drafts; publish them yourself in YouTube Studio.")
+                 "Uploaded to YouTube as PRIVATE drafts; publish them yourself in YouTube Studio.\n"
+                 "Each MP4 is removed from this release once YouTube has it.")
         gh("release", "create", tag, *files, "--title", f"Gameweek {gw}", "--notes", notes)
         if r.returncode != 0:
             print("Some scripts failed; uploading the videos that did render.")
@@ -96,6 +109,7 @@ def run():
         # always record what did upload, so a failed run never re-uploads those videos
         if os.path.exists(f"{folder}/upload_log.json"):
             gh("release", "upload", tag, f"{folder}/upload_log.json", "--clobber")
+            remove_uploaded_videos(tag, f"{folder}/upload_log.json")
 
 
 if __name__ == "__main__":

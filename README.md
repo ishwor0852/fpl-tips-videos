@@ -12,6 +12,7 @@ Python scripts that turn live Fantasy Premier League data into 11 voiced vertica
 2. It creates a GitHub release `GW<n>` with the MP4s, a caption JSON per video, `captions.md` (copy-paste ready) and `upload_log.json`.
 3. It uploads every video to YouTube as **Private** with its title, description and tags, then lists the YouTube Studio links in the run summary.
 4. You review each one in YouTube Studio and switch it to Public (or schedule it).
+5. Once a video is on YouTube, its MP4 is deleted from the GitHub release to save space. The captions stay on the release. To get a video back, use YouTube Studio → Content → ⋮ → Download.
 
 If YouTube's daily limit stops the uploads partway, the next run carries on from where it stopped.
 
