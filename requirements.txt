@@ -1,0 +1,11 @@
+requests>=2.31
+edge-tts>=7.0
+pillow>=10
+moviepy==1.0.3
+numpy
+opencv-python-headless
+imageio>=2.30
+imageio-ffmpeg>=0.5
+google-api-python-client>=2.100
+google-auth>=2.20
+google-auth-oauthlib>=1.0

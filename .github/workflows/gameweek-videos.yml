@@ -1,0 +1,69 @@
+name: Gameweek videos
+
+on:
+  schedule:
+    - cron: "15 */6 * * *"   # every 6 hours; only renders when the next FPL deadline is close
+  workflow_dispatch:
+    inputs:
+      force_render:
+        description: "Render the next gameweek now, even if the deadline is far away"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # create the GW releases
+
+concurrency:
+  group: gameweek-videos
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  RENDER_WINDOW_HOURS: "36"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      action: ${{ steps.check.outputs.action }}
+      gw: ${{ steps.check.outputs.gw }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - id: check
+        run: python pipeline.py check
+        env:
+          FORCE_RENDER: ${{ inputs.force_render || 'false' }}
+          HAS_YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN != '' }}
+
+  render-and-upload:
+    needs: check
+    if: needs.check.outputs.action != 'none'
+    runs-on: windows-latest     # matches the PC the scripts were written on (Arial, ImageMagick paths)
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Install ImageMagick
+        if: needs.check.outputs.action == 'render'
+        run: choco install imagemagick -y --no-progress
+      - name: Cache player photos
+        uses: actions/cache@v4
+        with:
+          path: player_photos
+          key: player-photos-${{ needs.check.outputs.gw }}
+          restore-keys: player-photos-
+      - name: Render, release and upload private drafts
+        run: python pipeline.py run
+        env:
+          ACTION: ${{ needs.check.outputs.action }}
+          GW: ${{ needs.check.outputs.gw }}
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          PYTHONIOENCODING: utf-8

@@ -1,0 +1,15 @@
+# rendered output lives in GitHub Releases, not in git
+*.mp4
+GW*/
+GW */
+temp_cards/
+temp_*.mp3
+fpl_voice*.mp3
+_log/
+player_photos/
+__pycache__/
+
+# secrets: never commit
+client_secret*.json
+youtube_token.json
+.env
