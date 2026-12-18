@@ -89,10 +89,13 @@ def run():
         gh("release", "download", tag, "-D", folder, "--clobber")
 
     import youtube_upload
-    log = youtube_upload.upload_folder(folder)
-    youtube_upload.write_summary(log, gw)
-    if log:
-        gh("release", "upload", tag, f"{folder}/upload_log.json", "--clobber")
+    try:
+        log = youtube_upload.upload_folder(folder)
+        youtube_upload.write_summary(log, gw)
+    finally:
+        # always record what did upload, so a failed run never re-uploads those videos
+        if os.path.exists(f"{folder}/upload_log.json"):
+            gh("release", "upload", tag, f"{folder}/upload_log.json", "--clobber")
 
 
 if __name__ == "__main__":

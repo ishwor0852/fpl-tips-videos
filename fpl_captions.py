@@ -15,6 +15,12 @@ BASE_TAGS = ["FPL", "Fantasy Premier League", "FPL tips", "FPL Shorts", "Premier
              "fantasy football", "FPL transfers", "FPL captain", "FPL 2026/27"]
 
 
+def clean(text):
+    """YouTube rejects titles/descriptions containing < or >."""
+    return (text.replace("->", "→").replace("<=", "≤").replace(">=", "≥")
+                .replace("<", "under ").replace(">", "over "))
+
+
 def _names(n, k):
     return ", ".join(n[:k])
 
@@ -104,7 +110,7 @@ FORMATS = {
 def build_caption(kind, gw, names, bullets):
     fmt = FORMATS[kind]
     padded = list(names) + ["?"] * 3  # title templates never index out of range
-    title = fmt["title"](gw, padded)
+    title = clean(fmt["title"](gw, padded))
     if len(title) > 100:  # YouTube's limit
         title = title[:99].rstrip(" ,&") + "…"
 
@@ -125,10 +131,10 @@ def build_caption(kind, gw, names, bullets):
         "",
         " ".join(hashtags),
     ]
-    description = "\n".join(lines)[:4900]
+    description = clean("\n".join(lines))[:4900]
 
     tags, total = [], 0
-    real_names = [n for n in names if n and n != "?"]
+    real_names = [clean(n) for n in names if n and n != "?"]
     for t in [f"FPL GW{gw}", f"GW{gw}", f"Gameweek {gw}"] + real_names + BASE_TAGS:
         if t not in tags and total + len(t) + 3 < 480:  # YouTube caps tags at 500 chars
             tags.append(t)

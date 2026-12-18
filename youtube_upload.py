@@ -17,6 +17,8 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
+from fpl_captions import clean
+
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",
@@ -91,9 +93,9 @@ def upload_folder(folder):
             continue
         body = {
             "snippet": {
-                "title": meta["title"],
-                "description": meta["description"],
-                "tags": meta["tags"],
+                "title": clean(meta["title"])[:100],
+                "description": clean(meta["description"])[:4900],
+                "tags": [clean(t) for t in meta["tags"]],
                 "categoryId": "17",  # Sports
                 "defaultLanguage": "en",
                 "defaultAudioLanguage": "en",
