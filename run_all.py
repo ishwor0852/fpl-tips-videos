@@ -21,7 +21,7 @@ def main():
     os.makedirs(gw_folder_path, exist_ok=True)
     print(f"Output folder ready: {gw_folder_path}")
 
-    excluded = {"fpl_utils.py", "run_all.py"}
+    excluded = {"fpl_utils.py", "fpl_captions.py", "run_all.py"}
     scripts = sorted([
         f for f in os.listdir(work_dir)
         if f.startswith("fpl_") and f.endswith(".py") and f not in excluded
