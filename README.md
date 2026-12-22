@@ -1,6 +1,6 @@
 # FPL Tips, Every Gameweek: automated Shorts
 
-Python scripts that turn live Fantasy Premier League data into 11 voiced vertical videos
+Python scripts that turn live Fantasy Premier League data into 10 voiced vertical videos
 (1080×1920) each gameweek, write a YouTube caption for each one, and upload them to
 **@FPLTips-EveryGameWeek as Private drafts**. Nothing goes public until you publish it in YouTube Studio.
 
@@ -8,7 +8,7 @@ Python scripts that turn live Fantasy Premier League data into 11 voiced vertica
 
 `.github/workflows/gameweek-videos.yml` checks the FPL API every 6 hours.
 
-1. When the next deadline is **within 36 hours** and that gameweek has no release yet, it renders all 11 videos on a Windows runner.
+1. When the next deadline is **within 36 hours** and that gameweek has no release yet, it renders all 10 videos (10 keeps within YouTube's daily upload limit) on a Windows runner.
 2. It creates a GitHub release `GW<n>` with the MP4s, a caption JSON per video, `captions.md` (copy-paste ready) and `upload_log.json`.
 3. It uploads every video to YouTube as **Private** with its title, description and tags, then lists the YouTube Studio links in the run summary.
 4. You review each one in YouTube Studio and switch it to Public (or schedule it).

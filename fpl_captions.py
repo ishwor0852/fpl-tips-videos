@@ -97,13 +97,6 @@ FORMATS = {
         cta="Pause to copy the draft and rate it out of 10 in the comments 👇🔥",
         tags=["#FPLWildcard", "#FPLDraft", "#FPLFixtures", "#WildcardDraft", "#FPLPlanner", "#FPL2026"],
         priority=10),
-    "anti_template": dict(
-        title=lambda gw, n: f"Can a ZERO-Template FPL Team Win GW{gw}? 🤖 (All Under 10% Owned)",
-        hook="Can a £100M AI squad with ZERO template players (all under 10% owned) beat your team in GW{gw}? 🤖⚽",
-        body="We filtered out every template pick to build a GW{gw} differential XI and bench from live form, points-per-million and fixture difficulty.",
-        cta="Would this differential squad outscore your team? Drop your captain pick in the comments 👇🔥",
-        tags=["#FPLDifferentials", "#DifferentialPicks", "#FPLDraft", "#FPLStrategy", "#FPL2026"],
-        priority=11),
 }
 
 
